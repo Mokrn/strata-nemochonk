@@ -1,0 +1,21 @@
+# Build artifacts
+build/
+build-vision-sm50/
+*.o
+*.a
+*.so
+
+# Model weights
+*.gguf
+models/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Logs & local configs
+*.log
+strata-nemochonk.json
+
+# OS
+.DS_Store

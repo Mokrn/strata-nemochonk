@@ -1,0 +1,30 @@
+{
+  "exe": "/data/strata-nemochonk/build/strata-nemochonk",
+  "model": "/data/models/NemoChonk-Nano-95B-A7B-Preview-GGUF/NemoChonk-Nano-95B-A7B-Preview-MXFP4-DenseQ4KM.gguf",
+  "model_name": "mistral-5-nano-mxfp4",
+  "host": "0.0.0.0",
+  "port": 8080,
+  "gpu": [
+    0,
+    1
+  ],
+  "max_context": 1048576,
+  "vram_reserve_mib": 220,
+  "mtp": false,
+  "conversation_cache_slots": 16,
+  "conversation_cache_ram_mb": 16384,
+  "vision": {
+    "enabled": true,
+    "exe": "/data/strata-nemochonk/build/vision_k620",
+    "mmproj": "/data/strata-nemochonk/models/mmproj-NemoChonk-Nano-95B-A7B-Preview-Q4_K.gguf",
+    "cuda_device": 2,
+    "gpu": true,
+    "max_tokens": 1024,
+    "threads": 8
+  },
+  "fit_max_tokens": true,
+  "reasoning_budget_tokens": 8192,
+  "reasoning_close_retry": true,
+  "reasoning_loop_recovery": "recover",
+  "repeat_stop_tokens": 128
+}
