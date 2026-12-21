@@ -131,6 +131,34 @@ Full report & JSON summary: [`docs/eval-v3/report.md`](docs/eval-v3/report.md) �
 
 ---
 
+## Real-World Agentic Case Study (Benchmark vs. Production Feel)
+
+Although `mistral-5-nano-mxfp4` ties `qwen3.8-flash-next-ud-q4_k_xl` on the 111-task OmniEval v3 suite (`90.99` vs `91.00`), day-to-day long-horizon agentic usage feels noticeably worse. To separate **inference-engine issues** from **model behavior**, we compared full execution traces on the **same end-to-end remote Linux GPU task** (install and benchmark FastSfM on a 193-image photogrammetry dataset over SSH, and compare reconstruction results against an existing COLMAP sparse baseline).
+
+### Engine Telemetry (Ruling Out Inference-Engine Bottlenecks)
+
+| Metric | Mistral 5 Nano (`strata-nemochonk`) | Qwen 3.8 Flash Next (`strata-z4g4-extreme`) |
+| :--- | :---: | :---: |
+| **Prefix Cache Hit Rate** | **`99.4%`** (`67.06M` cacheRead) | `95.4%` (`6.07M` cacheRead) |
+| **Avg Step Latency** | **`18.8 s / step`** | `31.1 s / step` |
+| **LLM Retries** | 1 retry (Turn 1 Step 2; **0** across remaining 255 steps) | 0 |
+
+The inference engine remained faster and more cache-efficient throughout the entire run.
+
+### End-to-End Agentic Execution
+
+| Metric | Mistral 5 Nano | Qwen 3.8 Flash Next |
+| :--- | :---: | :---: |
+| **Turns / Steps** | **7 turns / 257 steps** (2 compactions) | **3 turns / 47 steps** (0 compactions) |
+| **Total Tool Calls** | **305** (`bash` 134, `web_fetch` 44, `read` 38, `job_output` 35) | **56** (`bash` 27, `web_fetch` 18, `read` 1) |
+| **Tool Errors** | **30** | 7 |
+| **Total Wall Time** | **146.5 min** | **45.3 min** |
+| **Turn-3 Outcome** | Spent 75 steps running only an **8/193-image subset** and stopped early (required multiple user follow-ups) | Finished all **193/193 images** with **100% registration** in 31 steps and produced a full comparison table against the baseline |
+
+**Takeaway:** Short-horizon benchmarks (1–3 turns) reward single-step reasoning and code snippets where Mistral 5 Nano excels. In long-horizon, multi-step agentic workflows (30–100+ steps involving SSH debugging, environment setup, and persistent goal tracking), differences in planning efficiency, goal persistence, and Chinese instruction adherence dominate — where **Qwen 3.8 Flash Next** remains substantially stronger.
+
+---
+
 ## Quick Start
 
 ### 1. Build Engine (`sm_75`)
